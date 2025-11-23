@@ -1,0 +1,60 @@
+Build Module K: Global Communications (Tier 1 Global)
+
+Create Global Correspondence Log Screen (Tier 1):
+- Header: [+ Log Communication] [Filters] [Export Log]
+- Navigation: Accessed from top global nav bar [Communications]
+- Main table: Date, Case Name, Communication Type, Contact Name, Summary, Outcome, Follow-up Needed?, [Actions]
+- Columns sortable by click
+- Summary stats at top: Total communications (all time), Follow-ups pending
+
+Create Filters for Correspondence Log:
+- Case dropdown: [All Cases] or select specific case
+- Communication Type dropdown: [All] [Email] [Phone Call] [Letter] [Meeting]
+- Contact search: Type name to filter by contact
+- Date Range: from-to date pickers
+- Follow-up Pending checkbox: Show only entries with follow_up_needed=true and follow_up_date >= today
+- Buttons: [Apply Filters] [Clear Filters] [Export Communications]
+
+Create New Communication Log Entry Modal:
+- Fields:
+  - Case (dropdown, required - select from all cases)
+  - Communication Type (dropdown: Email, Phone Call, Letter, Meeting, required)
+  - Contact (optional, can search/select contact from case_persons if known, or leave blank, or create new)
+  - Communication Date (date picker, required)
+  - Summary (textarea, required, max 500 - notes on what was discussed/sent)
+  - Outcome (textarea, optional - result of communication)
+  - Follow-up Needed (checkbox, optional)
+  - Follow-up Date (date picker, optional, only if Follow-up Needed checked)
+- Buttons: [Save] [Cancel]
+- On save: Insert into correspondence_log table
+
+Create Correspondence Detail View (Modal):
+- Display: Date, Case Name, Type, Contact, Summary, Outcome, Follow-up info
+- Buttons: [Edit] [Delete] [Create Task from Follow-up]
+- "Create Task from Follow-up" button: Creates new task in the linked case with title "Follow-up: [communication summary]" due on follow-up_date
+
+Create Export Communications Function:
+- [Export Communications] button generates CSV with all filtered correspondence
+- Columns: Date, Case, Type, Contact, Summary, Outcome, Follow-up Status
+- Return as download
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-correspondence', async (event, corrData) => { insert into correspondence_log })
+- ipcMain.handle('get-all-correspondence', async (event, filters = {}) => { 
+    SELECT from correspondence_log, apply filters (caseId, type, contact, dateRange, follow_up_pending),
+    ORDER BY communication_date DESC
+  })
+- ipcMain.handle('get-correspondence', async (event, corrId) => { SELECT from correspondence_log WHERE id = corrId })
+- ipcMain.handle('update-correspondence', async (event, corrId, corrData) => { UPDATE correspondence_log ... WHERE id = corrId })
+- ipcMain.handle('delete-correspondence', async (event, corrId) => { DELETE from correspondence_log WHERE id = corrId })
+- ipcMain.handle('export-correspondence-csv', async (event, filters) => { SELECT filtered correspondence, generate CSV, return download })
+
+Style with Tailwind:
+- Communication type badges: small colored badges (Email: blue, Phone: green, Letter: orange, Meeting: purple)
+- Correspondence table: alternating row colors for readability
+- Follow-up flag: red flag icon if follow_up_needed = true and follow_up_date not yet passed
+- Case name column: bold text for clarity
+
+Test: Log communication from global view, select different cases, view all correspondence, filter by case/type/follow-up, export CSV.
+
+Output: Module K (Global Communications) functional. Ready for Module D (Discovery).

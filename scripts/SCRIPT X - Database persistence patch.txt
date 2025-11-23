@@ -1,0 +1,514 @@
+Add Database Persistence to Existing Sunflower Suite Application
+CRITICAL: This script adds database saving/loading functionality to your existing application without changing any of your current code structure or functionality.
+PROBLEM: Your sql.js database currently exists only in memory and disappears when you close the app.
+SOLUTION: Add file-based persistence so your database saves to disk and loads on startup.
+DATABASE FILE LOCATION: data/sunflower-suite.db (same directory as your uploaded documents)
+=== STEP 1: MODIFY DATABASE INITIALIZATION ===
+Find your database initialization file (likely src/main/database.ts or wherever you initialize sql.js) and modify it:
+LOCATE your current database initialization code and REPLACE/MODIFY it with this enhanced version:
+typescriptimport initSqlJs from 'sql.js';
+import * as fs from 'fs';
+import * as path from 'path';
+
+// Database file path - will be saved alongside your document files
+const DB_FILE_PATH = path.join(process.cwd(), 'data', 'sunflower-suite.db');
+
+let database: any = null;
+
+export const initDatabase = async () => {
+  console.log('Initializing database with persistence...');
+  
+  const SQL = await initSqlJs({
+    locateFile: (file: string) => `https://sql.js.org/dist/${file}`
+  });
+
+  // Create data directory if it doesn't exist
+  const dataDir = path.dirname(DB_FILE_PATH);
+  if (!fs.existsSync(dataDir)) {
+    console.log('Creating data directory:', dataDir);
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+
+  // Try to load existing database file
+  if (fs.existsSync(DB_FILE_PATH)) {
+    console.log('Loading existing database from:', DB_FILE_PATH);
+    try {
+      const filebuffer = fs.readFileSync(DB_FILE_PATH);
+      database = new SQL.Database(filebuffer);
+      console.log('✅ Database loaded successfully! Your cases are restored.');
+    } catch (error) {
+      console.error('Error loading database file:', error);
+      console.log('Creating new database...');
+      database = new SQL.Database();
+      await createAllTables();
+    }
+  } else {
+    console.log('No existing database found. Creating new database...');
+    database = new SQL.Database();
+    
+    // Create all your existing tables (keep your existing table creation logic)
+    await createAllTables();
+    
+    // Save the new empty database
+    saveDatabase();
+    console.log('✅ New database created and saved.');
+  }
+
+  return database;
+};
+
+// ADD this function to create all your existing tables
+const createAllTables = async () => {
+  // COPY your existing table creation SQL statements here
+  // This should include ALL the CREATE TABLE statements you currently have
+  // Example (replace with your actual table creation code):
+  
+  database.run(`
+    CREATE TABLE IF NOT EXISTS cases (
+      id TEXT PRIMARY KEY,
+      case_name TEXT NOT NULL,
+      case_number TEXT UNIQUE,
+      jurisdiction TEXT,
+      phase TEXT,
+      status TEXT,
+      date_opened DATE NOT NULL,
+      date_closed DATE,
+      description TEXT,
+      lead_attorney TEXT
+      -- Add all your other case columns here
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS contacts (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      type TEXT,
+      email TEXT,
+      phone TEXT,
+      address TEXT,
+      city TEXT,
+      state TEXT,
+      zip TEXT,
+      notes TEXT
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      status TEXT,
+      priority TEXT,
+      due_date DATE,
+      created_date DATE,
+      completed_date DATE,
+      time_entries TEXT,
+      total_billable_minutes INTEGER DEFAULT 0,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS calendar_events (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      event_date DATE NOT NULL,
+      event_time TIME,
+      event_type TEXT,
+      description TEXT,
+      location TEXT,
+      notes TEXT,
+      linked_task_id TEXT,
+      created_date DATE,
+      last_modified DATE,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE,
+      FOREIGN KEY (linked_task_id) REFERENCES tasks(id) ON DELETE SET NULL
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS correspondence_log (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      communication_type TEXT,
+      contact_id TEXT,
+      communication_date DATE NOT NULL,
+      summary TEXT NOT NULL,
+      outcome TEXT,
+      follow_up_needed INTEGER DEFAULT 0,
+      follow_up_date DATE,
+      created_date DATE,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE,
+      FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS discovery_documents (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      document_title TEXT NOT NULL,
+      document_type TEXT,
+      bates_range TEXT,
+      produced_by TEXT,
+      page_count INTEGER,
+      received_date DATE,
+      review_status TEXT,
+      source_notes TEXT,
+      created_date DATE,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS case_facts (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      fact_date DATE,
+      fact_description TEXT NOT NULL,
+      fact_type TEXT,
+      source_document_id TEXT,
+      follow_up_needed INTEGER DEFAULT 0,
+      follow_up_notes TEXT,
+      image_list TEXT,
+      created_date DATE,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE,
+      FOREIGN KEY (source_document_id) REFERENCES discovery_documents(id) ON DELETE SET NULL
+    )
+  `);
+
+  database.run(`
+    CREATE TABLE IF NOT EXISTS research_notes (
+      id TEXT PRIMARY KEY,
+      case_id TEXT NOT NULL,
+      topic_title TEXT NOT NULL,
+      content TEXT,
+      related_fact_ids TEXT,
+      created_date DATE,
+      last_modified DATE,
+      FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+    )
+  `);
+
+  // ADD any other tables you have (case_persons, subpoena_targets, deposition_outlines, etc.)
+  // Include ALL your existing CREATE TABLE statements here
+};
+
+// ADD this function to save the database
+export const saveDatabase = () => {
+  if (!database) {
+    console.warn('No database to save');
+    return;
+  }
+  
+  try {
+    console.log('💾 Saving database to:', DB_FILE_PATH);
+    const data = database.export();
+    fs.writeFileSync(DB_FILE_PATH, Buffer.from(data));
+    console.log('✅ Database saved successfully!');
+  } catch (error) {
+    console.error('❌ Error saving database:', error);
+  }
+};
+
+// Export your database getter (modify if you have a different name)
+export const getDB = () => database;
+
+// ADD this function to get the database file path
+export const getDbPath = () => DB_FILE_PATH;
+
+// ADD this function for manual database backup
+export const backupDatabase = (backupPath?: string) => {
+  if (!database) return false;
+  
+  try {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const defaultBackupPath = path.join(process.cwd(), 'data', `backup-${timestamp}.db`);
+    const targetPath = backupPath || defaultBackupPath;
+    
+    const data = database.export();
+    fs.writeFileSync(targetPath, Buffer.from(data));
+    console.log('✅ Database backup created:', targetPath);
+    return targetPath;
+  } catch (error) {
+    console.error('❌ Error creating backup:', error);
+    return false;
+  }
+};
+=== STEP 2: ADD SAVE CALLS TO ALL IPC HANDLERS ===
+Find your IPC handlers (in main process) and add saveDatabase() calls after any database write operations:
+LOCATE each of your IPC handlers and ADD saveDatabase() after database writes:
+typescriptimport { saveDatabase, getDB, getDbPath, backupDatabase } from './database'; // adjust path as needed
+
+// MODIFY your existing create-case handler:
+ipcMain.handle('create-case', async (event, caseData) => {
+  const db = getDB();
+  // ... your existing case creation code ...
+  const result = stmt.run(/* your parameters */);
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+// MODIFY your existing update-case handler:
+ipcMain.handle('update-case', async (event, caseId, updateData) => {
+  const db = getDB();
+  // ... your existing update code ...
+  const result = stmt.run(/* your parameters */);
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+// MODIFY your existing delete-case handler:
+ipcMain.handle('delete-case', async (event, caseId) => {
+  const db = getDB();
+  // ... your existing delete code ...
+  stmt.run(caseId);
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return { success: true };
+});
+
+// MODIFY your existing task handlers:
+ipcMain.handle('create-task', async (event, taskData) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+ipcMain.handle('update-task', async (event, taskId, taskData) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+ipcMain.handle('delete-task', async (event, taskId) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+// MODIFY your existing calendar event handlers:
+ipcMain.handle('create-calendar-event', async (event, eventData) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+ipcMain.handle('update-calendar-event', async (event, eventId, eventData) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+ipcMain.handle('delete-calendar-event', async (event, eventId) => {
+  const db = getDB();
+  // ... your existing code ...
+  
+  // ADD this line:
+  saveDatabase();
+  
+  return result;
+});
+
+// REPEAT this pattern for ALL handlers that WRITE to the database:
+// - create-correspondence / update-correspondence / delete-correspondence
+// - create-document / update-document / delete-document
+// - create-fact / update-fact / delete-fact
+// - create-research-note / update-research-note / delete-research-note
+// - Any handler that does INSERT, UPDATE, or DELETE operations
+
+// DO NOT add saveDatabase() to READ-ONLY handlers (get-cases, get-tasks, etc.)
+=== STEP 3: ADD APP CLOSE HANDLER ===
+In your main process file (src/main/main.ts or wherever app.whenReady() is), ADD this code:
+typescriptimport { app } from 'electron';
+import { saveDatabase, getDB } from './database'; // adjust path
+
+// ADD this before app closes to save database
+app.on('before-quit', async (event) => {
+  console.log('🔄 App closing, saving database...');
+  const db = getDB();
+  if (db) {
+    saveDatabase();
+    console.log('💾 Database saved on app close.');
+  }
+});
+
+// OPTIONAL: Auto-save every 30 seconds for safety
+setInterval(() => {
+  const db = getDB();
+  if (db) {
+    console.log('🔄 Auto-saving database...');
+    saveDatabase();
+  }
+}, 30000); // 30 seconds
+
+console.log('✅ Database persistence system activated!');
+=== STEP 4: ADD MANUAL SAVE/BACKUP IPC HANDLERS (OPTIONAL) ===
+ADD these IPC handlers for manual save and backup features:
+typescript// Manual save handler
+ipcMain.handle('save-database', async () => {
+  try {
+    saveDatabase();
+    return { 
+      success: true, 
+      message: 'Database saved successfully!',
+      path: getDbPath() 
+    };
+  } catch (error) {
+    return { 
+      success: false, 
+      message: 'Failed to save database',
+      error: error.message 
+    };
+  }
+});
+
+// Database info handler
+ipcMain.handle('get-database-info', async () => {
+  const dbPath = getDbPath();
+  const exists = fs.existsSync(dbPath);
+  let size = 0;
+  let lastModified = null;
+  
+  if (exists) {
+    const stats = fs.statSync(dbPath);
+    size = stats.size;
+    lastModified = stats.mtime;
+  }
+  
+  return {
+    path: dbPath,
+    exists,
+    size,
+    lastModified,
+    sizeFormatted: `${(size / 1024).toFixed(1)} KB`
+  };
+});
+
+// Backup database handler
+ipcMain.handle('backup-database', async (event, customPath) => {
+  try {
+    const backupPath = backupDatabase(customPath);
+    if (backupPath) {
+      return {
+        success: true,
+        message: 'Backup created successfully!',
+        path: backupPath
+      };
+    } else {
+      return {
+        success: false,
+        message: 'Failed to create backup'
+      };
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: 'Backup failed',
+      error: error.message
+    };
+  }
+});
+=== STEP 5: ADD UI SAVE BUTTON (OPTIONAL) ===
+ADD this to any React component where you want a save button:
+typescript// In any React component (like your main navigation or case list)
+const [saveStatus, setSaveStatus] = useState('');
+
+const handleManualSave = async () => {
+  setSaveStatus('Saving...');
+  try {
+    const result = await window.electron.ipcRenderer.invoke('save-database');
+    if (result.success) {
+      setSaveStatus('✅ Saved!');
+      console.log('Database saved to:', result.path);
+    } else {
+      setSaveStatus('❌ Save failed');
+    }
+  } catch (error) {
+    setSaveStatus('❌ Error');
+    console.error('Save error:', error);
+  }
+  
+  // Clear status after 3 seconds
+  setTimeout(() => setSaveStatus(''), 3000);
+};
+
+const handleBackup = async () => {
+  try {
+    const result = await window.electron.ipcRenderer.invoke('backup-database');
+    if (result.success) {
+      alert(`Backup created: ${result.path}`);
+    } else {
+      alert(`Backup failed: ${result.message}`);
+    }
+  } catch (error) {
+    alert('Backup error');
+  }
+};
+
+const handleShowDbInfo = async () => {
+  try {
+    const info = await window.electron.ipcRenderer.invoke('get-database-info');
+    alert(`Database: ${info.path}\nSize: ${info.sizeFormatted}\nLast Modified: ${info.lastModified}`);
+  } catch (error) {
+    alert('Could not get database info');
+  }
+};
+
+// ADD these buttons to your UI:
+return (
+  <div className="flex gap-2">
+    <button 
+      onClick={handleManualSave}
+      className="bg-green-500 text-foreground px-3 py-1 rounded text-sm hover:bg-green-600"
+    >
+      💾 Save {saveStatus}
+    </button>
+    
+    <button 
+      onClick={handleBackup}
+      className="bg-blue-500 text-foreground px-3 py-1 rounded text-sm hover:bg-blue-600"
+    >
+      📋 Backup
+    </button>
+    
+    <button 
+      onClick={handleShowDbInfo}
+      className="bg-card0 text-foreground px-3 py-1 rounded text-sm hover:bg-card"
+    >
+      ℹ️ Info
+    </button>
+  </div>
+);

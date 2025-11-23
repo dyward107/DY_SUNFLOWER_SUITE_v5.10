@@ -1,0 +1,461 @@
+{
+  "court_type": "Superior Court",
+  "districts": [
+    {
+      "district": "First District",
+      "circuits": [
+        {
+          "name": "Atlantic",
+          "counties": [
+            "Bryan",
+            "Evans",
+            "Liberty",
+            "Long",
+            "McIntosh",
+            "Tattnall"
+          ]
+        },
+        {
+          "name": "Brunswick",
+          "counties": [
+            "Appling",
+            "Camden",
+            "Glynn",
+            "Jeff Davis",
+            "Wayne"
+          ]
+        },
+        {
+          "name": "Eastern",
+          "counties": [
+            "Chatham"
+          ]
+        },
+        {
+          "name": "Ogeechee",
+          "counties": [
+            "Bulloch",
+            "Effingham",
+            "Jenkins",
+            "Screven"
+          ]
+        },
+        {
+          "name": "Waycross",
+          "counties": [
+            "Bacon",
+            "Brantley",
+            "Charlton",
+            "Coffee",
+            "Pierce",
+            "Ware"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Second District",
+      "circuits": [
+        {
+          "name": "Alapaha",
+          "counties": [
+            "Atkinson",
+            "Berrien",
+            "Clinch",
+            "Cook",
+            "Lanier"
+          ]
+        },
+        {
+          "name": "Dougherty",
+          "counties": [
+            "Dougherty"
+          ]
+        },
+        {
+          "name": "Pataula",
+          "counties": [
+            "Clay",
+            "Early",
+            "Miller",
+            "Quitman",
+            "Randolph",
+            "Seminole",
+            "Terrell"
+          ]
+        },
+        {
+          "name": "South Georgia",
+          "counties": [
+            "Baker",
+            "Calhoun",
+            "Decatur",
+            "Grady",
+            "Mitchell"
+          ]
+        },
+        {
+          "name": "Southern",
+          "counties": [
+            "Brooks",
+            "Colquitt",
+            "Echols",
+            "Lowndes",
+            "Thomas"
+          ]
+        },
+        {
+          "name": "Tifton",
+          "counties": [
+            "Irwin",
+            "Tift",
+            "Turner",
+            "Worth"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Third District",
+      "circuits": [
+        {
+          "name": "Chattahoochee",
+          "counties": [
+            "Chattahoochee",
+            "Harris",
+            "Marion",
+            "Muscogee",
+            "Talbot",
+            "Taylor"
+          ]
+        },
+        {
+          "name": "Houston",
+          "counties": [
+            "Houston"
+          ]
+        },
+        {
+          "name": "Macon",
+          "counties": [
+            "Bibb",
+            "Crawford",
+            "Peach"
+          ]
+        },
+        {
+          "name": "Southwestern",
+          "counties": [
+            "Lee",
+            "Macon",
+            "Schley",
+            "Stewart",
+            "Sumter",
+            "Webster"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Fourth District",
+      "circuits": [
+        {
+          "name": "DeKalb",
+          "counties": [
+            "DeKalb"
+          ]
+        },
+        {
+          "name": "Rockdale",
+          "counties": [
+            "Rockdale"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Fifth District",
+      "circuits": [
+        {
+          "name": "Fulton (Atlanta)",
+          "counties": [
+            "Fulton"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Sixth District",
+      "circuits": [
+        {
+          "name": "Clayton",
+          "counties": [
+            "Clayton"
+          ]
+        },
+        {
+          "name": "Coweta",
+          "counties": [
+            "Carroll",
+            "Coweta",
+            "Heard",
+            "Meriwether",
+            "Troup"
+          ]
+        },
+        {
+          "name": "Flint",
+          "counties": [
+            "Henry",
+            "Fayette",
+            "Pike",
+            "Spalding",
+            "Upson"
+          ]
+        },
+        {
+          "name": "Griffin",
+          "counties": [
+            "Butts",
+            "Lamar",
+            "Monroe"
+          ]
+        },
+        {
+          "name": "Towaliga",
+          "counties": [
+            "Butts",
+            "Lamar",
+            "Monroe"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Seventh District",
+      "circuits": [
+        {
+          "name": "Cherokee",
+          "counties": [
+            "Cherokee"
+          ]
+        },
+        {
+          "name": "Cobb",
+          "counties": [
+            "Cobb"
+          ]
+        },
+        {
+          "name": "Conasauga",
+          "counties": [
+            "Murray",
+            "Whitfield"
+          ]
+        },
+        {
+          "name": "Douglas",
+          "counties": [
+            "Douglas"
+          ]
+        },
+        {
+          "name": "Lookout Mountain",
+          "counties": [
+            "Catoosa",
+            "Chattooga",
+            "Dade",
+            "Walker"
+          ]
+        },
+        {
+          "name": "Paulding",
+          "counties": [
+            "Paulding"
+          ]
+        },
+        {
+          "name": "Rome",
+          "counties": [
+            "Floyd"
+          ]
+        },
+        {
+          "name": "Tallapoosa",
+          "counties": [
+            "Haralson",
+            "Polk"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Eighth District",
+      "circuits": [
+        {
+          "name": "Cordele",
+          "counties": [
+            "Ben Hill",
+            "Crisp",
+            "Dooly",
+            "Wilcox"
+          ]
+        },
+        {
+          "name": "Dublin",
+          "counties": [
+            "Laurens",
+            "Johnson",
+            "Treutlen",
+            "Twiggs"
+          ]
+        },
+        {
+          "name": "Middle",
+          "counties": [
+            "Candler",
+            "Emanuel",
+            "Jefferson",
+            "Toombs",
+            "Washington"
+          ]
+        },
+        {
+          "name": "Ocmulgee",
+          "counties": [
+            "Baldwin",
+            "Greene",
+            "Hancock",
+            "Jasper",
+            "Jones",
+            "Morgan",
+            "Putnam",
+            "Wilkinson"
+          ]
+        },
+        {
+          "name": "Oconee",
+          "counties": [
+            "Bleckley",
+            "Dodge",
+            "Montgomery",
+            "Pulaski",
+            "Telfair",
+            "Wheeler"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Ninth District",
+      "circuits": [
+        {
+          "name": "Appalachian",
+          "counties": [
+            "Fannin",
+            "Gilmer",
+            "Pickens"
+          ]
+        },
+        {
+          "name": "Bell-Forsyth",
+          "counties": [
+            "Forsyth"
+          ]
+        },
+        {
+          "name": "Blue Ridge",
+          "counties": [
+            "Cherokee"
+          ]
+        },
+        {
+          "name": "Enotah",
+          "counties": [
+            "Lumpkin",
+            "Towns",
+            "Union",
+            "White"
+          ]
+        },
+        {
+          "name": "Gwinnett",
+          "counties": [
+            "Gwinnett"
+          ]
+        },
+        {
+          "name": "Mountain",
+          "counties": [
+            "Habersham",
+            "Rabun",
+            "Stephens"
+          ]
+        },
+        {
+          "name": "Northeastern",
+          "counties": [
+            "Dawson",
+            "Hall"
+          ]
+        }
+      ]
+    },
+    {
+      "district": "Tenth District",
+      "circuits": [
+        {
+          "name": "Alcovy",
+          "counties": [
+            "Newton",
+            "Walton"
+          ]
+        },
+        {
+          "name": "Augusta",
+          "counties": [
+            "Burke",
+            "Columbia",
+            "Richmond"
+          ]
+        },
+        {
+          "name": "Northern",
+          "counties": [
+            "Elbert",
+            "Franklin",
+            "Hart",
+            "Madison",
+            "Oglethorpe"
+          ]
+        },
+        {
+          "name": "Piedmont",
+          "counties": [
+            "Banks",
+            "Barrow",
+            "Jackson"
+          ]
+        },
+        {
+          "name": "Toombs",
+          "counties": [
+            "Glascock",
+            "Lincoln",
+            "McDuffie",
+            "Taliaferro",
+            "Warren",
+            "Wilkes"
+          ]
+        },
+        {
+          "name": "Western",
+          "counties": [
+            "Clarke",
+            "Oconee"
+          ]
+        }
+      ]
+    }
+  ]
+}

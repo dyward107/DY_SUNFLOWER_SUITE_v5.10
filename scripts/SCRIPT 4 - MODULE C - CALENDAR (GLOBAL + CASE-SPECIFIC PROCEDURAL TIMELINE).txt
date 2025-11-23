@@ -1,0 +1,59 @@
+Build Module C: Calendar & Deadlines
+
+Create Global Calendar View (Tier 1):
+- Header: [< Month >] [Today] [+ Add Event] [Export ICS]
+- Calendar grid: Month view with clickable dates
+- Sidebar: Upcoming events list (next 30 days, sorted by date)
+- Filter row: [All Cases dropdown] [Event Type: All/Hearing/Deposition/Deadline/Filing/Meeting/Trial/Other]
+- Click date or event to view/edit
+
+Create Calendar Event Detail:
+- Display: Title, Date, Time, Type, Location, Description, Notes
+- Link to Task (if applicable) - shows linked_task_id
+- Buttons: [Edit] [Delete] [Mark Done]
+
+Create New Event Modal Form:
+- Fields:
+  - Event Title (text, required, max 255)
+  - Case (dropdown, required)
+  - Event Type (dropdown: Hearing, Deposition, Deadline, Filing, Meeting, Trial, Other)
+  - Event Date (date picker, required)
+  - Event Time (time picker, optional)
+  - Location (text, optional)
+  - Description (textarea, optional)
+  - Link to Task (optional, dropdown of tasks for this case)
+- Buttons: [Save] [Cancel]
+- On save: Insert into calendar_events table
+
+Create Case-Specific "Procedural Timeline" Tab (in Case Detail, NEW TAB):
+- Header: Case name, [Export Timeline]
+- Display case phases and key dates in chronological order:
+  - Section 1: CASE PHASES - Show phase history (if tracked) or current phase with estimated timeline
+  - Section 2: ANCHOR DATES - Show key dates from cases table (date_opened, etc.)
+  - Section 3: UPCOMING DEADLINES - Show all calendar_events for this case WHERE event_type IN (Deadline, Filing, Hearing, Deposition) sorted by date, next 90 days
+  - Each event: Date, Type (badge), Title, Notes, [View Details]
+- Color code by event type: Hearings (blue), Depositions (purple), Deadlines (red), Filings (orange), Trials (dark red)
+
+Create ICS Export Function:
+- Generate ICS file with all calendar_events
+- Include event title, date, time, description
+- Allow download or email option
+- Format: Standard ICS/iCal format (RFC 5545)
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-calendar-event', async (event, eventData) => { insert into calendar_events })
+- ipcMain.handle('get-calendar-events', async () => { SELECT * from calendar_events ORDER BY event_date })
+- ipcMain.handle('get-case-events', async (event, caseId) => { SELECT from calendar_events WHERE case_id = caseId ORDER BY event_date })
+- ipcMain.handle('get-event', async (event, eventId) => { SELECT from calendar_events WHERE id = eventId })
+- ipcMain.handle('update-calendar-event', async (event, eventId, eventData) => { UPDATE calendar_events ... WHERE id = eventId })
+- ipcMain.handle('delete-calendar-event', async (event, eventId) => { DELETE from calendar_events WHERE id = eventId })
+- ipcMain.handle('export-ics', async (event, caseId = null) => { generate ICS file, return as download })
+
+Style with Tailwind:
+- Calendar grid: clear date boxes, highlight today (yellow), events colored by type
+- Event badges: small colored badges for type
+- Procedural Timeline: vertical timeline format with dates on left, events on right
+
+Test: Create event, view global calendar, view case procedural timeline, export ICS.
+
+Output: Module C functional. Ready for Module K (Global Communications).

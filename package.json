@@ -1,0 +1,59 @@
+{
+  "name": "dys-sunflower-suite",
+  "version": "5.10.0",
+  "description": "Dy's Sunflower Suite v5.10 - Legal Case Management System",
+  "main": "dist-electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "clean": "rimraf .vite .vitetemp",
+    "clean:dist": "rimraf dist-electron",
+    "kill:electron": "node scripts/kill-electron.js",
+    "prebuild:main": "npm run kill:electron && npm run clean:dist",
+    "prebuild:preload": "npm run kill:electron",
+    "tailwind:debug": "tailwindcss -i ./src/renderer/styles/index.css -o debug.css --watch",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:main": "tsc -p tsconfig.node.json && vite build --config electron.vite.config.ts",
+    "build:preload": "tsc -p tsconfig.node.json && vite build --config electron.preload.vite.config.ts",
+    "preview": "vite preview",
+    "electron:dev": "npm run build:main && npm run build:preload && concurrently \"npm run dev\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
+    "electron:build": "npm run build:main && npm run build:preload && npm run build && electron-builder"
+  },
+  "keywords": [
+    "electron",
+    "react",
+    "legal",
+    "case-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.43",
+    "@types/react-dom": "^18.2.17",
+    "@types/uuid": "^9.0.7",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.16",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^39.2.1",
+    "electron-builder": "^24.9.1",
+    "postcss": "^8.4.32",
+    "rimraf": "^6.1.2",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.3.3",
+    "vite": "^7.2.2",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "@tailwindcss/forms": "^0.5.10",
+    "@tailwindcss/typography": "^0.5.19",
+    "date-fns": "^3.6.0",
+    "lucide-react": "^0.303.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^3.4.1",
+    "sql.js": "^1.10.3",
+    "uuid": "^9.0.1"
+  }
+}

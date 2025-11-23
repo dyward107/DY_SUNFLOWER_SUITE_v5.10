@@ -1,0 +1,149 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/renderer/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{js,ts,jsx,tsx}",
+    "./electron/**/*.{js,ts}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Semantic color system (using CSS variables)
+        border: "rgb(var(--border))",
+        input: "rgb(var(--input))",
+        background: "rgb(var(--background))",
+        foreground: "rgb(var(--foreground))",
+        primary: {
+          DEFAULT: "rgb(var(--primary))",
+          foreground: "rgb(var(--primary-foreground))",
+          // Keep existing sunflower yellow scale
+          50: '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a', 
+          300: '#fcd34d',
+          400: '#fbbf24', // Main sunflower yellow
+          500: '#f59e0b',
+          600: '#d97706',
+          700: '#b45309',
+          800: '#92400e',
+          900: '#78350f',
+        },
+        secondary: {
+          DEFAULT: "rgb(var(--secondary))",
+          foreground: "rgb(var(--secondary-foreground))",
+        },
+        muted: {
+          DEFAULT: "rgb(var(--muted))",
+          foreground: "rgb(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "rgb(var(--accent))",
+          foreground: "rgb(var(--accent-foreground))",
+        },
+        card: {
+          DEFAULT: "rgb(var(--card))",
+          foreground: "rgb(var(--card-foreground))",
+        },
+        destructive: {
+          DEFAULT: "rgb(var(--destructive))",
+          foreground: "rgb(var(--destructive-foreground))",
+        },
+        sunflower: {
+          brown: '#492610',
+          taupe: '#D7CCC8',
+          yellow: '#E3A008',
+          'light-yellow-1': '#FFECB3',
+          'light-yellow-2': '#FFF9C4',
+          bg: '#FFFBEB',
+        },
+        soft: {
+          red: '#F8B4B4',
+          'red-dark': '#C62828',
+          blue: '#C3DDFD',
+        },
+        // Professional grays for text and backgrounds
+        gray: {
+          25: '#fcfcfd',
+          50: '#f9fafb',
+          100: '#f3f4f6',
+          200: '#e5e7eb',
+          300: '#d1d5db',
+          400: '#9ca3af',
+          500: '#6b7280',
+          600: '#4b5563',
+          700: '#374151',
+          800: '#1f2937',
+          900: '#111827',
+        },
+        // Status colors (professional palette)
+        success: {
+          50: '#ecfdf5',
+          500: '#10b981',
+          600: '#059669',
+        },
+        warning: {
+          50: '#fffbeb',
+          500: '#f59e0b',
+          600: '#d97706',
+        },
+        error: {
+          50: '#fef2f2',
+          500: '#ef4444',
+          600: '#dc2626',
+        },
+        // Keep existing sunflower colors for compatibility
+        'sunflower-cream': '#FFF8E7',
+        'sunflower-beige': '#F5E6D3',
+        'sunflower-taupe': '#8B7355',
+        'sunflower-brown': '#4A3728',
+        'sunflower-gold': '#FFD700',
+        'sunflower-gold-dark': '#E6C200',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'], // Professional typography
+        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+      },
+      fontSize: {
+        xs: '0.75rem',    // 12px
+        sm: '0.875rem',   // 14px  
+        base: '0.9375rem', // 15px (slightly larger base)
+        lg: '1.125rem',   // 18px
+        xl: '1.25rem',    // 20px
+        '2xl': '1.5rem',  // 24px
+        '3xl': '1.875rem', // 30px
+      },
+      spacing: {
+        '18': '4.5rem',
+        '88': '22rem',
+      },
+      boxShadow: {
+        // Professional shadow system
+        'sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        'DEFAULT': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+        'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+        'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+        'xl': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+        'card': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+        'dropdown': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+      },
+      borderRadius: {
+        'sm': '0.25rem', // 4px
+        'DEFAULT': '0.375rem', // 6px
+        'md': '0.5rem', // 8px
+        'lg': '0.75rem', // 12px
+        'xl': '1rem', // 16px
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/typography'),
+  ],
+}
+
+
+
+
+
+

@@ -1,0 +1,75 @@
+Build Module L: Analytics & Reporting
+
+Create Analytics Dashboard (Tier 1 Global):
+- Header: [Case Filter: All/Select Case] [Date Range: from-to] [Export Report]
+
+SECTION 1: TIME & BILLING SUMMARY
+- Cards:
+  - Total Billable Hours (case or all, time period): large number display
+  - Average Hours per Task: computed value
+  - Tasks Completed (this period): count
+  - Tasks in Progress: count
+- Chart: Bar chart showing billable hours per case (or hours per week if date range spans multiple weeks)
+
+SECTION 2: TASK COMPLETION METRICS
+- Table: Task Title, Due Date, Completed Date, Status, Billable Hours, Case
+- Filters: [Case dropdown] [Status: All/Completed/Overdue] [Date Range]
+- Summary row: Total tasks, completed count, overdue count, average completion time
+
+SECTION 3: CASE METRICS
+- Table: Case Name, Status, Phase, Total Tasks, Completed Tasks, Overdue Tasks, Total Billable Hours, Date Opened, Days Open
+- Filters: [Status: All/Open/Closed] [Phase dropdown]
+- Sortable: By case name, tasks, hours, days open
+
+SECTION 4: CALENDAR EVENTS SUMMARY
+- List: Upcoming events (next 30 days), count by type (Hearings, Depositions, Deadlines, etc.)
+- Past events (last 30 days) completion status
+
+Create Export Report Function:
+- User clicks [Export Report]
+- Options:
+  - [Export as PDF] - formatted report with charts
+  - [Export as CSV] - task data and case metrics as CSV
+  - [Export as DOCX] - formatted Word document
+- Return download
+
+Create Time Tracking Report (Case-Specific, optional sub-view):
+- Case name, date range
+- Table: Task, Time Entries (list of {date, duration}), Total Hours, Billable Rate (if applicable)
+- Summary: Total billable hours, calculated billing amount (if rate stored)
+
+Implement Queries in Preload:
+- ipcMain.handle('get-billable-hours', async (event, caseId = null, dateFrom, dateTo) => {
+    SELECT all tasks.time_entries within date range,
+    SUM(duration_minutes) for all matching entries,
+    return total hours
+  })
+- ipcMain.handle('get-task-metrics', async (event, caseId = null, dateFrom, dateTo) => {
+    COUNT tasks by status,
+    AVG completion time,
+    list of completed tasks with dates
+  })
+- ipcMain.handle('get-case-metrics', async (event) => {
+    For each case: status, phase, COUNT tasks, COUNT completed, COUNT overdue, SUM hours
+  })
+- ipcMain.handle('get-calendar-summary', async (event, dateFrom, dateTo) => {
+    SELECT calendar_events within range,
+    GROUP by event_type,
+    COUNT by type
+  })
+- ipcMain.handle('export-analytics-pdf', async (event, caseId, dateFrom, dateTo) => {
+    Compile all metrics data, generate PDF, return download
+  })
+- ipcMain.handle('export-analytics-csv', async (event, caseId, dateFrom, dateTo) => {
+    SELECT all metrics data, format as CSV, return download
+  })
+
+Style with Tailwind:
+- Cards: large numbers, clear labels
+- Charts: bar charts using recharts library
+- Tables: sortable columns, alternating row colors
+- Date range filter: easy date picker
+
+Test: View analytics, generate reports, export CSV/PDF/DOCX.
+
+Output: Module L functional. Application complete.

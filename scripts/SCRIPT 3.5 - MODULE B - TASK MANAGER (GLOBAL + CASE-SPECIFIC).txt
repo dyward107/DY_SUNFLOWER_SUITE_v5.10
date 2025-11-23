@@ -1,0 +1,68 @@
+Build Module B: Task Manager
+
+Create Global Task Dashboard (Tier 1):
+- Header: [+ Add Task] [Filters] [Export Tasks]
+- Filter row: [All Cases dropdown] [Status: Open/In Progress/Complete] [Priority: All/Low/Medium/High] [Due Date range]
+- Table columns: Case, Task Title, Status, Priority, Due Date, Total Hours, Actions
+- Rows clickable to open task detail
+- Summary at top: Total tasks, Due today, Overdue, Completed this week
+
+Create Task List in Case Detail (Tier 2, Tasks Tab):
+- Header: Case name, [+ Add Task]
+- Filters: [Status dropdown] [Priority dropdown] [Cadence filter (optional)]
+- Table: Status (icon), Priority, Due Date, Task Title, Total Billable Hours, Actions
+- Status icons: 🔴 Open, 🟡 In Progress, 🟢 Complete
+- Click task row to expand or open detail modal
+
+Create New Task Modal Form:
+- Fields:
+  - Task Title (text, required, max 255)
+  - Case (dropdown, required, select from cases list)
+  - Description (textarea, optional, max 1000)
+  - Priority (dropdown: Low, Medium, High)
+  - Due Date (date picker, optional)
+  - Notes (textarea, optional, for quick notes)
+- Buttons: [Save] [Cancel]
+- On save: Insert into tasks table with status='Open', created_date=today
+
+Create Task Detail View (Modal or Expandable):
+- Display task metadata with Edit button
+- Show status: [Open] [In Progress] [Complete] - clickable to change
+- Show total billable minutes: computed from time_entries array
+- Time Tracking Section:
+  - START/STOP CLOCK button (toggle)
+  - When START pressed: record start_time, display running timer (hours:minutes:seconds)
+  - When STOP pressed: record end_time, calculate duration_minutes, add to time_entries array, update total_billable_minutes
+  - Manual Time Entry: Allow user to manually add time (start_time, end_time) if they forgot clock
+  - Time Entry Log: List all time entries with [Delete] button to remove mistakes
+  - Display total billable minutes
+
+Create Task Edit Modal:
+- Fields: Task Title, Case, Description, Priority, Due Date, Notes
+- Buttons: [Save Changes] [Delete Task] [Cancel]
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-task', async (event, taskData) => { insert into tasks })
+- ipcMain.handle('get-tasks', async () => { SELECT * from tasks })
+- ipcMain.handle('get-case-tasks', async (event, caseId) => { SELECT from tasks WHERE case_id = caseId })
+- ipcMain.handle('get-task', async (event, taskId) => { SELECT from tasks WHERE id = taskId })
+- ipcMain.handle('update-task', async (event, taskId, taskData) => { UPDATE tasks ... WHERE id = taskId })
+- ipcMain.handle('delete-task', async (event, taskId) => { DELETE from tasks WHERE id = taskId })
+- ipcMain.handle('add-time-entry', async (event, taskId, timeEntry) => { append to tasks.time_entries array, recalculate total_billable_minutes })
+- ipcMain.handle('delete-time-entry', async (event, taskId, entryIndex) => { remove from time_entries array, recalculate total })
+
+Time Clock Logic (in React component):
+- useState for clockRunning, currentSessionStart, totalMinutes
+- setInterval to update running timer display every second
+- On STOP: calculate duration = (Date.now() - currentSessionStart) / 1000 / 60 minutes
+- Store time entries as {start_time: ISO string, end_time: ISO string, duration_minutes: number}
+- Persist to database on STOP button
+
+Style with Tailwind:
+- Task status colors: Open (red badge), In Progress (yellow badge), Complete (green badge)
+- Clock display: large font, easy to read during time tracking
+- Time entry table: clean list with timestamps
+
+Test: Create task, start/stop clock, add manual time, see total hours, view all tasks for case.
+
+Output: Module B functional. Ready for Module C (Calendar).

@@ -1,0 +1,101 @@
+Build Module E: Case Chronology & Narrative with Image Upload
+
+Create Chronology Tab (in Case Detail):
+- Header: Case name, [+ Add Fact/Event] [Export Chronology]
+- Filter row: [Fact Type dropdown: All/Liability/Medical/Administrative] [Date Range: from-to] [Sort: Date Asc/Desc]
+- Timeline display (vertical timeline):
+  - Each entry: Date | Fact Type (colored badge) | Description (expandable) | Source Document link | IMAGE THUMBNAILS (if any) | Follow-up flag
+  - Color by type: Liability (red), Medical (green), Administrative (gray)
+  - If images present, show small thumbnail gallery below entry
+  - Click to expand full entry detail
+
+Create New Fact/Event Modal:
+- Fields:
+  - Event Date (date picker, required)
+  - Fact Type (dropdown: Liability, Medical, Administrative, required)
+  - Fact Description (textarea, required, max 1000 - what happened)
+  - Source Document (optional, dropdown of discovery_documents for this case)
+  - Follow-up Needed (checkbox, optional)
+  - Follow-up Notes (textarea, optional, only if Follow-up Needed checked, max 500)
+  
+  **IMAGE UPLOAD SECTION (CRITICAL NEW FEATURE):**
+  - [+ Add Images] button
+  - Allow multiple file uploads: JPG, PNG, GIF, WEBP, TIFF, BMP (all common image types)
+  - Display uploaded images as thumbnails in a gallery within the modal
+  - Each image can have optional alt text / caption (textarea)
+  - [Delete] button per image (to remove from upload queue, not confirmed yet)
+  - On save: Store images in /data/cases/CASEID/chronology/FACTID/ folder
+  
+- Buttons: [Save] [Cancel]
+- On save: Insert into case_facts table, store image_list as JSON array with {filename, caption, upload_date}
+
+Create Fact Detail View (Modal, expandable from timeline):
+- Display: Event Date, Fact Type (badge), Description, Source Document link, Follow-up info, Created date
+- **IMAGE GALLERY DISPLAY (CRITICAL):**
+  - Show all uploaded images as thumbnails in a gallery grid
+  - Click thumbnail to view full-size image in lightbox/modal
+  - Display image caption below thumbnail if provided
+  - [Delete Image] button per image (moves to delete, requires confirmation)
+- Buttons: [Edit] [Delete] [Add Images] [Create Task from Follow-up]
+- [Add Images] button: Open add images modal to upload more images
+- [Edit] button: Opens edit modal (same as New Fact) with all fields pre-populated including images
+- "Create Task from Follow-up" button: Creates new task in Module B
+
+Create Medical Timeline Tab (in Case Detail, NEW TAB):
+- THIS IS FILTERED VIEW OF CHRONOLOGY WHERE fact_type = 'Medical'
+- Header: Case name, [+ Add Medical Event] [Export Medical Summary]
+- Filter: [Sort: Date Asc/Desc]
+- Medical-specific display (vertical timeline):
+  - Date | Provider Name | Diagnosis/Treatment | Notes | IMAGE THUMBNAILS | Source Document
+  - Use fact_description to extract provider, diagnosis, treatment info (parsed from text)
+  - Each entry clickable to view full fact_description including image gallery
+- Buttons: [+ Add Medical Event] opens same New Fact/Event modal with fact_type pre-set to "Medical"
+
+Create Image Management in Fact Detail:
+- Display all images as gallery
+- Each image shows: thumbnail, caption (if provided), [View Full] [Delete]
+- [View Full] opens lightbox with full-size image and caption
+- [Delete] removes image from fact (delete file and remove from JSON array)
+- [+ Add More Images] button to upload additional images to existing fact
+
+Create Export Functions:
+- Export Chronology: Generate text document (TXT or DOCX) with all facts in chronological order, grouped by type, with source references (note: images not included in export, but referenced)
+- Export Medical Summary: Generate text document with medical facts only, summary format (provider-centric)
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-fact', async (event, caseId, factData, imageFiles) => { 
+    insert into case_facts,
+    save image files to /data/cases/CASEID/chronology/FACTID/ folder,
+    store image_list JSON in database
+  })
+- ipcMain.handle('get-case-facts', async (event, caseId) => { SELECT from case_facts WHERE case_id = caseId ORDER BY fact_date ASC })
+- ipcMain.handle('get-case-facts-by-type', async (event, caseId, factType) => { SELECT from case_facts WHERE case_id = caseId AND fact_type = factType ORDER BY fact_date ASC })
+- ipcMain.handle('get-fact', async (event, factId) => { SELECT from case_facts WHERE id = factId })
+- ipcMain.handle('update-fact', async (event, factId, factData) => { UPDATE case_facts ... WHERE id = factId })
+- ipcMain.handle('delete-fact', async (event, factId) => { DELETE from case_facts WHERE id = factId, also delete image folder })
+- ipcMain.handle('add-images-to-fact', async (event, factId, imageFiles) => { 
+    save image files to existing fact folder,
+    append to existing image_list JSON array
+  })
+- ipcMain.handle('delete-image-from-fact', async (event, factId, imageFilename) => { 
+    delete image file from folder,
+    remove from image_list JSON array
+  })
+- ipcMain.handle('get-fact-images', async (event, factId) => { 
+    return list of image objects from image_list JSON array
+  })
+- ipcMain.handle('get-medical-timeline', async (event, caseId) => { SELECT from case_facts WHERE case_id = caseId AND fact_type = 'Medical' ORDER BY fact_date ASC })
+- ipcMain.handle('export-chronology', async (event, caseId) => { SELECT all facts, format as text, return download })
+- ipcMain.handle('export-medical-summary', async (event, caseId) => { SELECT medical facts, format summary, return download })
+
+Style with Tailwind:
+- Timeline vertical line: gray line with colored dots (one per event, color by type)
+- Fact type badges: Liability (red), Medical (green), Administrative (gray)
+- Follow-up flag: red flag icon if follow_up_needed = true
+- Source document link: underlined, blue text, clickable
+- Image thumbnails: 150x150px squares, rounded corners, hover effect to show full image, caption below
+- Lightbox: full-size image centered with dark overlay, caption displayed, close button
+
+Test: Add fact with images, view chronology with thumbnails, expand to view full images, add more images to existing fact, delete image, view medical timeline with images, export chronology.
+
+Output: Module E functional with image upload. Ready for Module G (Issues/Research Hub).

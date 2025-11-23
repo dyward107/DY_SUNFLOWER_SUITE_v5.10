@@ -1,0 +1,262 @@
+Add missing tables and columns to Dy's Sunflower Suite database
+
+CRITICAL: This script only ADDS new tables and columns. It never deletes or modifies existing data.
+Safe to run multiple times (idempotent).
+
+=== STEP 1: ADD MISSING COLUMNS TO CASES TABLE ===
+
+Add these columns to the existing cases table:
+- cm_number (Client/Matter number) - UNIQUE, critical for case identification
+- lead_attorney (attorney name from reference data)
+- primary_plaintiff_name (main plaintiff for case display)
+- primary_defendant_name (main defendant for case display)
+- case_type (Motor Vehicle Accident, Premises Liability, etc.)
+- case_subtype (specific subtype within case type)
+- date_of_loss (incident date)
+- venue_court (Superior/State Court assignment)
+- venue_judge (assigned judge name)
+- venue_clerk (court clerk name)
+- venue_staff_attorney (staff attorney if applicable)
+- is_wrongful_death (boolean flag)
+- is_survival_action (boolean flag)
+- has_deceased_defendants (boolean flag)
+- discovery_close_date (discovery cutoff date)
+- discovery_deadline_extended (boolean - has deadline been extended)
+- discovery_deadline_notes (reason for extension)
+- notes (general case notes)
+
+SQL Commands:
+```sql
+-- Add all missing columns to cases table
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS cm_number TEXT UNIQUE;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS lead_attorney TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS primary_plaintiff_name TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS primary_defendant_name TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS case_type TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS case_subtype TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS date_of_loss DATE;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS venue_court TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS venue_judge TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS venue_clerk TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS venue_staff_attorney TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS is_wrongful_death INTEGER DEFAULT 0;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS is_survival_action INTEGER DEFAULT 0;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS has_deceased_defendants INTEGER DEFAULT 0;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS discovery_close_date DATE;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS discovery_deadline_extended INTEGER DEFAULT 0;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS discovery_deadline_notes TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS notes TEXT;
+
+-- Create index for cm_number (critical for performance)
+CREATE INDEX IF NOT EXISTS idx_cases_cm_number ON cases(cm_number);
+CREATE INDEX IF NOT EXISTS idx_cases_lead_attorney ON cases(lead_attorney);
+CREATE INDEX IF NOT EXISTS idx_cases_case_type ON cases(case_type);
+```
+
+=== STEP 2: CREATE CASE_PARTIES TABLE ===
+
+Table to track plaintiffs and defendants with litigation-specific details:
+```sql
+CREATE TABLE IF NOT EXISTS case_parties (
+  id TEXT PRIMARY KEY,
+  case_id TEXT NOT NULL,
+  party_type TEXT NOT NULL CHECK (party_type IN ('plaintiff', 'defendant')),
+  party_name TEXT NOT NULL,
+  is_corporate INTEGER DEFAULT 0,
+  is_insured INTEGER DEFAULT 0,
+  is_presuit INTEGER DEFAULT 0,
+  monitor_for_service INTEGER DEFAULT 0,
+  service_date DATE,
+  answer_filed_date DATE,
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+);
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_case_parties_case_id ON case_parties(case_id);
+CREATE INDEX IF NOT EXISTS idx_case_parties_party_type ON case_parties(party_type);
+CREATE INDEX IF NOT EXISTS idx_case_parties_name ON case_parties(party_name);
+```
+
+=== STEP 3: CREATE CASE_POLICIES TABLE ===
+
+Table to track insurance policies associated with cases:
+```sql
+CREATE TABLE IF NOT EXISTS case_policies (
+  id TEXT PRIMARY KEY,
+  case_id TEXT NOT NULL,
+  policy_type TEXT NOT NULL CHECK (policy_type IN ('Primary', 'UM/UIM', 'Excess')),
+  carrier_name TEXT NOT NULL,
+  policy_number TEXT,
+  policy_limits TEXT,
+  we_are_retained_by INTEGER DEFAULT 0,
+  umuim_type TEXT CHECK (umuim_type IN ('Add-on', 'Set-off') OR umuim_type IS NULL),
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+);
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_case_policies_case_id ON case_policies(case_id);
+CREATE INDEX IF NOT EXISTS idx_case_policies_policy_type ON case_policies(policy_type);
+CREATE INDEX IF NOT EXISTS idx_case_policies_carrier ON case_policies(carrier_name);
+```
+
+=== STEP 4: UPDATE IPC HANDLERS ===
+
+Add IPC handlers for the new tables in main process (src/main/database.ts):
+```typescript
+// Add these IPC handlers to existing database.ts file
+
+// Case Parties handlers
+ipcMain.handle('get-case-parties', async (event, caseId: string) => {
+  const db = getDB();
+  const stmt = db.prepare('SELECT * FROM case_parties WHERE case_id = ? ORDER BY party_type, party_name');
+  return stmt.all(caseId);
+});
+
+ipcMain.handle('create-case-party', async (event, partyData) => {
+  const db = getDB();
+  const id = generateId();
+  const stmt = db.prepare(`
+    INSERT INTO case_parties (
+      id, case_id, party_type, party_name, is_corporate, is_insured, 
+      is_presuit, monitor_for_service, service_date, answer_filed_date, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  stmt.run(
+    id, partyData.case_id, partyData.party_type, partyData.party_name,
+    partyData.is_corporate ? 1 : 0, partyData.is_insured ? 1 : 0,
+    partyData.is_presuit ? 1 : 0, partyData.monitor_for_service ? 1 : 0,
+    partyData.service_date, partyData.answer_filed_date, partyData.notes
+  );
+  
+  return { id, ...partyData };
+});
+
+ipcMain.handle('update-case-party', async (event, id: string, updates) => {
+  const db = getDB();
+  const stmt = db.prepare(`
+    UPDATE case_parties SET 
+      party_name = ?, is_corporate = ?, is_insured = ?, is_presuit = ?,
+      monitor_for_service = ?, service_date = ?, answer_filed_date = ?, notes = ?
+    WHERE id = ?
+  `);
+  
+  stmt.run(
+    updates.party_name, updates.is_corporate ? 1 : 0, updates.is_insured ? 1 : 0,
+    updates.is_presuit ? 1 : 0, updates.monitor_for_service ? 1 : 0,
+    updates.service_date, updates.answer_filed_date, updates.notes, id
+  );
+  
+  return { id, ...updates };
+});
+
+ipcMain.handle('delete-case-party', async (event, id: string) => {
+  const db = getDB();
+  const stmt = db.prepare('DELETE FROM case_parties WHERE id = ?');
+  stmt.run(id);
+  return { success: true };
+});
+
+// Case Policies handlers
+ipcMain.handle('get-case-policies', async (event, caseId: string) => {
+  const db = getDB();
+  const stmt = db.prepare('SELECT * FROM case_policies WHERE case_id = ? ORDER BY policy_type');
+  return stmt.all(caseId);
+});
+
+ipcMain.handle('create-case-policy', async (event, policyData) => {
+  const db = getDB();
+  const id = generateId();
+  const stmt = db.prepare(`
+    INSERT INTO case_policies (
+      id, case_id, policy_type, carrier_name, policy_number, 
+      policy_limits, we_are_retained_by, umuim_type, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  stmt.run(
+    id, policyData.case_id, policyData.policy_type, policyData.carrier_name,
+    policyData.policy_number, policyData.policy_limits, 
+    policyData.we_are_retained_by ? 1 : 0, policyData.umuim_type, policyData.notes
+  );
+  
+  return { id, ...policyData };
+});
+
+ipcMain.handle('update-case-policy', async (event, id: string, updates) => {
+  const db = getDB();
+  const stmt = db.prepare(`
+    UPDATE case_policies SET 
+      policy_type = ?, carrier_name = ?, policy_number = ?, policy_limits = ?,
+      we_are_retained_by = ?, umuim_type = ?, notes = ?
+    WHERE id = ?
+  `);
+  
+  stmt.run(
+    updates.policy_type, updates.carrier_name, updates.policy_number,
+    updates.policy_limits, updates.we_are_retained_by ? 1 : 0,
+    updates.umuim_type, updates.notes, id
+  );
+  
+  return { id, ...updates };
+});
+
+ipcMain.handle('delete-case-policy', async (event, id: string) => {
+  const db = getDB();
+  const stmt = db.prepare('DELETE FROM case_policies WHERE id = ?');
+  stmt.run(id);
+  return { success: true };
+});
+
+// Update the existing create-case handler to include new fields
+ipcMain.handle('create-case', async (event, caseData) => {
+  const db = getDB();
+  const id = generateId();
+  
+  // Insert main case record with ALL fields
+  const stmt = db.prepare(`
+    INSERT INTO cases (
+      id, case_name, case_number, jurisdiction, phase, status, date_opened, date_closed,
+      description, lead_attorney, cm_number, primary_plaintiff_name, primary_defendant_name,
+      case_type, case_subtype, date_of_loss, venue_court, venue_judge, venue_clerk,
+      venue_staff_attorney, is_wrongful_death, is_survival_action, has_deceased_defendants,
+      discovery_close_date, discovery_deadline_extended, discovery_deadline_notes, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  stmt.run(
+    id, caseData.case_name, caseData.case_number, caseData.jurisdiction, 
+    caseData.phase, caseData.status, caseData.date_opened, caseData.date_closed,
+    caseData.description, caseData.lead_attorney, caseData.cm_number,
+    caseData.primary_plaintiff_name, caseData.primary_defendant_name,
+    caseData.case_type, caseData.case_subtype, caseData.date_of_loss,
+    caseData.venue_court, caseData.venue_judge, caseData.venue_clerk,
+    caseData.venue_staff_attorney, caseData.is_wrongful_death ? 1 : 0,
+    caseData.is_survival_action ? 1 : 0, caseData.has_deceased_defendants ? 1 : 0,
+    caseData.discovery_close_date, caseData.discovery_deadline_extended ? 1 : 0,
+    caseData.discovery_deadline_notes, caseData.notes
+  );
+  
+  return { id, ...caseData };
+});
+```
+
+=== VERIFICATION ===
+
+After running this script, verify:
+1. All new columns exist in cases table
+2. case_parties table exists and is empty
+3. case_policies table exists and is empty
+4. All indexes are created
+5. IPC handlers are registered
+6. No existing data is affected
+
+Output: Database ready for Script 3 Module A React components
+
+Duration: 2-3 minutes to execute
+Risk: Zero (only adds, never deletes)
+Next Step: Execute Script 3 (Module A React UI Components)

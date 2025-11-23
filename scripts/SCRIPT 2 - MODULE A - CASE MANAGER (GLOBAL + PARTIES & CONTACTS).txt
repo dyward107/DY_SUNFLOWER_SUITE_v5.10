@@ -1,0 +1,81 @@
+Build Module A: Case Manager (Tier 1 Global + Tier 2 Case Detail)
+
+Create Global Navigation Bar Component (Top of App):
+- Logo: Sunflower icon + "Dy's Sunflower Suite"
+- Nav links: [Dashboard] [Cases] [Tasks] [Calendar] [Communications] [Analytics] [Settings]
+- User menu: Profile, Help, Logout
+
+Create Main Dashboard (Landing Screen):
+- Display cards:
+  - Active Cases count
+  - Tasks Due Today count
+  - Overdue Tasks count
+  - Upcoming Events count
+  - Recent Activity feed (last 5 items)
+- Quick action buttons: [+ New Case] [+ Add Task] [+ Log Communication]
+
+Create Cases List Screen (Tier 1):
+- Table: Case Name, Case Number, Phase, Status, Date Opened, Actions
+- Filters: [Phase dropdown] [Jurisdiction dropdown] [Status dropdown] [Search]
+- Buttons: [+ New Case] [Export List] [Archive View]
+- Click row to open Case Detail
+
+Create New Case Modal Form:
+- Fields:
+  - Case Name (text, required, max 255)
+  - Case Number (text, optional, max 50, unique)
+  - Jurisdiction (dropdown: Superior Court GA, State Court GA, Federal Court, Magistrate, Other)
+  - Phase (dropdown: Intake, Discovery, Litigation, Settlement, Trial, Appeal, Closed)
+  - Date Opened (date picker, required, cannot be future)
+  - Description (textarea, optional, max 1000)
+- Buttons: [Save] [Cancel]
+- Validation: case_name required, jurisdiction required, phase required, date_opened required
+- On save: Insert into cases table, display success message
+
+Create Case Detail Screen (Tier 2 - Main Hub):
+- Header: Sunflower logo, Case Name, Case Number, Phase badge
+- Horizontal tabs: [Overview] [Parties & Contacts] [Tasks] [Calendar] [Procedural Timeline] [Discovery] [Chronology] [Medical] [Issues] [Deposition Prep]
+
+Tab 1: OVERVIEW
+- Display case metadata (read-only with Edit button):
+  - Case Name, Case Number, Jurisdiction, Phase, Status, Date Opened, Date Closed, Description
+  - Lead Attorney (if stored)
+  - [Edit Case] button opens modal to update fields
+- Quick stats: Total Tasks, Due Today, Overdue, Completed
+
+Tab 2: PARTIES & CONTACTS (EXPANDED)
+- Table: Name, Role, Email, Phone, Address, Entity Type
+- Filters: [Role dropdown - comprehensive list] [Entity Type dropdown: Individual/Organization]
+- Buttons: [+ Add Party/Contact] [Edit] [Remove]
+- Add Party/Contact Modal:
+  - Search global contacts OR create new
+  - Fields: Name, Type (Individual/Organization), Email, Phone, Address, City, State, Zip, Notes
+  - Role (dropdown with COMPREHENSIVE list):
+    - PARTIES: Plaintiff, Defendant, Counter-Plaintiff, Counter-Defendant, Third-Party Defendant, Appellant, Appellee
+    - REPRESENTATIVE: Plaintiff's Attorney, Defendant's Attorney, Court-Appointed Counsel, In-House Counsel, Insurance Counsel, Third-Party Attorney, Claims Adjuster
+    - WITNESSES: Eyewitness, Expert Witness, Treating Physician, Fact Witness, Character Witness, Lay Witness
+    - THIRD PARTIES: Medical Provider (Physician/Hospital/Clinic), Law Enforcement, Insurance Adjuster, Claims Handler
+    - COURT: Judge, Court Clerk, Court Reporter, Bailiff, Mediator, Arbitrator
+    - ORGANIZATION: Corporate Representative, Custodian of Records, Business Entity, Government Agency
+    - OTHER: Investigator, Consultant, Client, Opposing Party Contact, Other
+  - Buttons: [Save] [Cancel]
+  - On save: Insert into case_persons (link to existing contact or create new contact)
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-case', async (event, caseData) => { insert into cases table })
+- ipcMain.handle('get-cases', async () => { SELECT * from cases })
+- ipcMain.handle('get-case', async (event, caseId) => { SELECT from cases WHERE id = caseId })
+- ipcMain.handle('update-case', async (event, caseId, caseData) => { UPDATE cases SET ... WHERE id = caseId })
+- ipcMain.handle('delete-case', async (event, caseId) => { DELETE from cases WHERE id = caseId })
+- ipcMain.handle('add-party', async (event, caseId, personData) => { insert into case_persons })
+- ipcMain.handle('get-case-parties', async (event, caseId) => { SELECT from case_persons WHERE case_id = caseId })
+- ipcMain.handle('remove-party', async (event, casePersonId) => { DELETE from case_persons WHERE id = casePersonId })
+
+Style with Tailwind CSS:
+- Dark background (#1a1a1a), white text
+- Sunflower yellow accents (#FFD700)
+- Responsive layout for 1920x1080
+
+Test: Create case, view case list, edit case, add/remove parties with comprehensive roles.
+
+Output: Module A functional. Ready for Module B (Tasks).

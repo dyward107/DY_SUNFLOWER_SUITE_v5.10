@@ -1,0 +1,174 @@
+Initialize Dy's Sunflower Suite v5.10 (Stripped-Down Version)
+
+Create folder structure:
+- src/
+  - main/ (Electron main process)
+  - preload/ (Preload scripts)
+  - renderer/ (React frontend)
+    - components/
+      - Global/ (navigation, dashboards)
+      - CaseDetail/ (case-specific tabs)
+      - Forms/ (modal forms)
+    - pages/
+    - styles/
+  - database/
+    - schema.ts
+    - migrations/
+- public/
+- dist/
+- .vscode/
+- git/
+- data/
+  - cases/ (folder for case-specific files)
+
+Tech stack: Electron 27, React 18, TypeScript 5, sql.js, Vite 5, Tailwind CSS
+
+Initialize package.json with dependencies:
+- electron 27
+- react 18
+- react-dom 18
+- typescript 5
+- vite 5
+- tailwindcss 3
+- sql.js (for database)
+- uuid
+- lucide-react (icons)
+- date-fns (date utilities)
+
+Create SQLite schema (in-memory sql.js):
+
+TABLE: cases
+- id TEXT PRIMARY KEY
+- case_name TEXT REQUIRED
+- case_number TEXT UNIQUE
+- jurisdiction TEXT
+- phase TEXT (Intake, Discovery, Litigation, Settlement, Trial, Appeal, Closed)
+- status TEXT (Open, Closed, Pending)
+- date_opened DATE REQUIRED
+- date_closed DATE
+- description TEXT
+- lead_attorney TEXT
+
+TABLE: case_persons (link contacts to cases with role)
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- person_id TEXT FK→contacts.id
+- role TEXT (comprehensive list: Plaintiff, Defendant, Counter-Plaintiff, Counter-Defendant, Third-Party Defendant, Appellant, Appellee, Plaintiff's Attorney, Defendant's Attorney, Court-Appointed Counsel, In-House Counsel, Insurance Counsel, Third-Party Attorney, Claims Adjuster, Eyewitness, Expert Witness, Treating Physician, Fact Witness, Character Witness, Lay Witness, Medical Provider, Law Enforcement, Judge, Court Clerk, Court Reporter, Bailiff, Mediator, Arbitrator, Corporate Representative, Custodian of Records, Business Entity, Government Agency, Investigator, Consultant, Client, Opposing Party Contact, Other)
+
+TABLE: contacts (global)
+- id TEXT PRIMARY KEY
+- name TEXT REQUIRED
+- type TEXT (Individual, Organization)
+- email TEXT
+- phone TEXT
+- address TEXT
+- city TEXT
+- state TEXT
+- zip TEXT
+- notes TEXT
+
+TABLE: tasks
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- title TEXT REQUIRED
+- description TEXT
+- status TEXT (Open, In Progress, Complete)
+- priority TEXT (Low, Medium, High)
+- due_date DATE
+- created_date DATE
+- completed_date DATE
+- time_entries JSON (array of {start_time, end_time, duration_minutes})
+- total_billable_minutes INTEGER
+
+TABLE: calendar_events
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- title TEXT REQUIRED
+- event_date DATE REQUIRED
+- event_time TIME
+- event_type TEXT (Hearing, Deposition, Deadline, Filing, Meeting, Trial, Other)
+- description TEXT
+- location TEXT
+- notes TEXT
+- linked_task_id TEXT FK→tasks.id
+- created_date DATE
+- last_modified DATE
+
+TABLE: correspondence_log
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id (REQUIRED)
+- communication_type TEXT (Email, Phone Call, Letter, Meeting)
+- contact_id TEXT FK→contacts.id (optional)
+- communication_date DATE REQUIRED
+- summary TEXT REQUIRED
+- outcome TEXT
+- follow_up_needed BOOLEAN
+- follow_up_date DATE
+- created_date DATE
+
+TABLE: discovery_documents
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- document_title TEXT REQUIRED
+- document_type TEXT (Complaint, Answer, Discovery Request, Discovery Response, Medical Records, Police Report, Witness Statement, Other)
+- bates_range TEXT
+- produced_by TEXT (Our Side, Plaintiff, Defendant, Third Party)
+- page_count INTEGER
+- received_date DATE
+- review_status TEXT (Pending, Reviewed, Key, For Follow-up)
+- source_notes TEXT
+- created_date DATE
+
+TABLE: subpoena_targets (NEW - track non-party subpoenas)
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- non_party_name TEXT REQUIRED
+- entity_type TEXT (Individual, Organization, Government Agency)
+- subpoena_status TEXT (Not Yet Served, Served, Compliance Pending, Complied, Objected, Compel Pending, Compelled, Other)
+- date_served DATE
+- compliance_deadline DATE
+- response_received BOOLEAN
+- response_notes TEXT
+- follow_up_needed BOOLEAN
+- follow_up_notes TEXT
+- created_from_document_id TEXT FK→discovery_documents.id (optional)
+- created_date DATE
+
+TABLE: case_facts (Chronology/Timeline)
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- fact_date DATE
+- fact_description TEXT REQUIRED
+- fact_type TEXT (Liability, Medical, Administrative)
+- source_document_id TEXT FK→discovery_documents.id
+- follow_up_needed BOOLEAN
+- follow_up_notes TEXT
+- image_list JSON (array of {filename, caption, upload_date})
+- created_date DATE
+
+TABLE: research_notes (Issues/Research Hub)
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- topic_title TEXT REQUIRED
+- content TEXT (free-form research/citations)
+- related_fact_ids JSON (array of case_facts.id)
+- created_date DATE
+- last_modified DATE
+
+TABLE: deposition_outlines
+- id TEXT PRIMARY KEY
+- case_id TEXT FK→cases.id
+- witness_name TEXT REQUIRED
+- deposition_date DATE
+- outline_content TEXT (free-form questions/topics)
+- exhibit_list JSON (array of {exhibit_id, document_title})
+- created_date DATE
+- last_modified DATE
+
+All tables include basic CRUD operations. Use sql.js for in-memory SQLite. Implement as Electron preload IPC calls.
+
+File storage structure:
+- /data/cases/CASEID/documents/ (for discovery documents)
+- /data/cases/CASEID/chronology/FACTID/ (for fact images)
+
+Output: Ready for React component development.

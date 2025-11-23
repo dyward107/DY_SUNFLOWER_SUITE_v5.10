@@ -1,0 +1,58 @@
+Build Module H: Deposition Prep
+
+Create Deposition Prep Tab (in Case Detail):
+- Header: Case name, [+ New Deposition] [Import Outline]
+- List of depositions: 
+  - Each row: Witness Name, Deposition Date, Status (Scheduled/Completed), # Questions, # Exhibits, [Edit] [Delete]
+- Filters: [Status dropdown] [Sort: Witness Name/Date]
+
+Create New Deposition Modal:
+- Fields:
+  - Witness Name (text, required, max 255)
+  - Deposition Date (date picker, optional - can be left blank if not yet scheduled)
+  - Notes (textarea, optional, max 500 - general notes about witness)
+- Buttons: [Create] [Cancel]
+- On save: Insert into deposition_outlines table, set outline_content = empty initially
+
+Create Deposition Outline Detail View (Modal or Panel):
+- Display: Witness Name, Deposition Date, Notes
+- Three sections:
+
+  SECTION 1: QUESTIONS & TOPICS
+  - Large text area (textarea, ~500 lines visible) for outline
+  - User types questions, topics, areas to cover, freeform text
+  - Example format:
+
+[Fact Date] - [Fact Description]
+
+- Prepend to existing outline or replace
+
+Create Export to DOCX Function:
+- Generate DOCX document with:
+  - Header: "Deposition Outline - [Witness Name]"
+  - Deposition Date (if set)
+  - Full outline content
+  - Exhibit list with document titles and Bates ranges
+  - Notes section
+- Return as download
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-deposition', async (event, caseId, depositionData) => { insert into deposition_outlines })
+- ipcMain.handle('get-case-depositions', async (event, caseId) => { SELECT from deposition_outlines WHERE case_id = caseId ORDER BY deposition_date ASC })
+- ipcMain.handle('get-deposition', async (event, depId) => { SELECT from deposition_outlines WHERE id = depId })
+- ipcMain.handle('update-deposition', async (event, depId, depositionData) => { UPDATE deposition_outlines ... WHERE id = depId })
+- ipcMain.handle('delete-deposition', async (event, depId) => { DELETE from deposition_outlines WHERE id = depId })
+- ipcMain.handle('add-exhibit', async (event, depId, documentIds) => { UPDATE deposition_outlines SET exhibit_list = [...], WHERE id = depId })
+- ipcMain.handle('remove-exhibit', async (event, depId, exhibitId) => { UPDATE deposition_outlines, remove from exhibit_list })
+- ipcMain.handle('import-facts-to-outline', async (event, depId, factIds) => { SELECT facts by ID, format as text, prepend to deposition_outlines.outline_content })
+- ipcMain.handle('export-deposition-docx', async (event, depId) => { SELECT deposition record + linked discovery_documents, generate DOCX, return download })
+
+Style with Tailwind:
+- Outline textarea: monospace font, large size, clear borders
+- Exhibit table: simple list format
+- Buttons: [Save] [Import] [Export] clearly labeled
+- Witness name header: large, prominent
+
+Test: Create deposition, add questions/outline, add exhibits, import facts, export to DOCX.
+
+Output: Module H functional. Ready for Module L (Analytics).

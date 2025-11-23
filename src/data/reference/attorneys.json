@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "generated_from": "Dy's Attorney's.csv",
+  "contacts": [
+    {
+      "displayName": "Katy Robertson",
+      "title": "Attorney",
+      "email": "katy.robertson@swiftcurrie.com",
+      "phone": "404.888.6247\n470.600.5990"
+    },
+    {
+      "displayName": "Leah Parker",
+      "title": "Partner",
+      "email": "leah.parker@swiftcurrie.com",
+      "phone": "470.639.4858\n470.600.5990"
+    },
+    {
+      "displayName": "Marissa Merrill",
+      "title": "Partner",
+      "email": "marissa.merrill@swiftcurrie.com",
+      "phone": "470.639.4861\n470.600.5990"
+    },
+    {
+      "displayName": "Kori Wagner",
+      "title": "Partner",
+      "email": "kori.wagner@swiftcurrie.com",
+      "phone": "404.888.6191\n470.600.5990"
+    },
+    {
+      "displayName": "Rebecca Strickland",
+      "title": "Partner",
+      "email": "rebecca.strickland@swiftcurrie.com",
+      "phone": "404.888.6183\n470.600.5990"
+    },
+    {
+      "displayName": "Kelly Chartash",
+      "title": "Partner",
+      "email": "kelly.chartash@swiftcurrie.com",
+      "phone": "404.888.6169\n470.600.5990"
+    },
+    {
+      "displayName": "Bill Casey",
+      "title": "Partner",
+      "email": "bill.casey@swiftcurrie.com",
+      "phone": "404.888.6144\n470.600.5990"
+    },
+    {
+      "displayName": "Elizabeth L. Bentley",
+      "title": "Partner",
+      "email": "beth.bentley@swiftcurrie.com",
+      "phone": "404.888.6193\n470.600.5990"
+    }
+  ]
+}
+

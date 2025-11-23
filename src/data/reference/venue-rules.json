@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "jurisdiction": "Georgia",
+  "_ui_hint": {
+    "on_intake_show_banner_if_mismatch": true,
+    "banner_colors": {
+      "ok": "success",
+      "warn": "warning",
+      "bad": "danger"
+    },
+    "modal_title": "Georgia Venue Rules (Summary)"
+  },
+  "rules": [
+    {
+      "id": "GA-VENUE-INDIVIDUAL",
+      "case_type": "civil_individual_defendant",
+      "logic_summary": "Venue lies in the county where a defendant resides; with multiple defendants, in any county where any defendant resides.",
+      "authority": ["Georgia Constitution, Art. VI, § II, Para. VI"]
+    },
+    {
+      "id": "GA-VENUE-CORPORATE",
+      "case_type": "civil_corporate_defendant",
+      "logic_summary": "Venue lies in the county of the registered office; or where the contract was made/performed if the corporation has an office and transacts business there; if no registered office in GA, venue may lie where the cause arose (long-arm).",
+      "authority": ["O.C.G.A. § 14-2-510", "O.C.G.A. § 9-10-91"]
+    },
+    {
+      "id": "GA-VENUE-NONRES",
+      "case_type": "civil_non_resident_defendant",
+      "logic_summary": "If plaintiff is a Georgia resident: venue may be in plaintiff's county or the county where the cause of action arose. If plaintiff is non-resident: venue lies in the county where the cause arose.",
+      "authority": ["Georgia Constitution, Art. VI, § II, Para. VI"]
+    },
+    {
+      "id": "GA-VENUE-MVA-NRMA",
+      "case_type": "motor_vehicle_accident",
+      "logic_summary": "Under the Non-Resident Motorist Act: if plaintiff is a Georgia resident, venue may be the plaintiff's county or the county where the cause arose; if plaintiff is non-resident, venue is where the cause arose.",
+      "authority": ["O.C.G.A. § 40-12-3"]
+    }
+  ]
+}
+

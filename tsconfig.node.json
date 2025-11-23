@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "./types", "./src/types"]
+  },
+  "include": ["vite.config.ts", "electron.vite.config.ts", "electron.preload.vite.config.ts", "src/main/**/*", "src/preload/**/*", "src/database/**/*", "src/types/**/*", "types/**/*"]
+}
+

@@ -1,0 +1,99 @@
+Build Module D: Discovery & Evidence Manager + Subpoena Tracking
+
+Create Discovery Tab (in Case Detail):
+- Header: Case name, [+ Upload Document] [+ Add Subpoena Target] [+ Import from CSV]
+- **TWO-PART LAYOUT:**
+
+PART 1: DOCUMENT LIST (TOP SECTION)
+- Filter row: [Document Type dropdown] [Review Status dropdown] [Produced By dropdown] [Search by title]
+- Document list table: 
+  - Columns: Document Title, Type, Bates Range, Produced By, Page Count, Received Date, Review Status, Actions
+  - Status badges: Pending (yellow), Reviewed (gray), Key (blue), For Follow-up (red)
+  - Click row to expand detail
+- Sort options: [By Title] [By Received Date] [By Review Status] [By Bates Range]
+
+PART 2: SUBPOENA TRACKING (BOTTOM SECTION, SEPARATE TABLE)
+- Header: "Non-Party Subpoena & Compel Tracking"
+- Table columns: Non-Party Name, Entity Type, Subpoena Status, Date Served, Compliance Deadline, Response Received?, Follow-up Needed?, [Actions]
+- Status badges: Not Yet Served (gray), Served (yellow), Compliance Pending (orange), Complied (green), Objected (red), Compel Pending (purple), Compelled (dark green), Other (blue)
+- Filters: [Status dropdown] [Follow-up Needed checkbox] [Sort options]
+- Click row to expand detail
+
+Create Document Upload Modal:
+- File input: Select PDF/DOCX/DOC/JPG/PNG/TIFF, max 50MB
+- Fields:
+  - Document Title (text, required, max 255, pre-filled from filename)
+  - Document Type (dropdown: Complaint, Answer, Discovery Request, Discovery Response, Medical Records, Police Report, Witness Statement, Expert Report, Scene Photos, Correspondence, Other)
+  - Bates Range (text, optional, format "START-END" e.g. "DEF0001-DEF0045")
+  - Produced By (dropdown: Our Side, Plaintiff, Defendant, Third Party, default "Our Side")
+  - Page Count (integer, optional, can be auto-calculated for PDFs)
+  - Received Date (date picker, optional)
+  - Review Status (dropdown: Pending, Reviewed, Key, For Follow-up, default "Pending")
+  - Source Notes (textarea, optional, max 500)
+- Buttons: [Upload] [Cancel]
+- On save: Store file in case folder (data/cases/CASEID/documents/), insert record into discovery_documents table
+
+Create Document Detail View (Modal):
+- Display: Document Title, Type, Bates Range, Produced By, Page Count, Received Date, Review Status, Source Notes
+- File preview area: Embed PDF viewer or image viewer for uploaded file
+- Buttons: [Edit] [Delete] [Mark as Key] [Mark for Follow-up] [Download]
+- Edit allows changing: Document Title, Type, Bates Range, Produced By, Received Date, Review Status, Source Notes
+
+Create Add Subpoena Target Modal:
+- Fields:
+  - Non-Party Name (text, required, max 255)
+  - Entity Type (dropdown: Individual, Organization, Government Agency)
+  - Subpoena Status (dropdown: Not Yet Served, Served, Compliance Pending, Complied, Objected, Compel Pending, Compelled, Other)
+  - Date Served (date picker, optional, required if status != "Not Yet Served")
+  - Compliance Deadline (date picker, optional)
+  - Response Received? (checkbox)
+  - Response Notes (textarea, optional - captures objections, partial compliance, etc., max 500)
+  - Follow-up Needed? (checkbox)
+  - Follow-up Notes (textarea, optional)
+  - Created From Document? (optional checkbox + dropdown to link to discovery_documents if applicable)
+- Buttons: [Save] [Cancel]
+- On save: Insert into subpoena_targets table
+
+Create Subpoena Target Detail View (Modal):
+- Display: All fields above
+- Buttons: [Edit] [Delete] [Create Task for Follow-up] [Create Task to Compel]
+- "Create Task for Follow-up" button: Creates task in Module B with title "Follow-up: Subpoena to [Non-Party Name]"
+- "Create Task to Compel" button: Creates task in Module B with title "File Motion to Compel [Non-Party Name]"
+
+Create CSV Import Function:
+- Allow upload of CSV with columns: Document Title, Type, Bates Range, Produced By, Received Date, Review Status, Source Notes
+- Parse CSV and batch insert into discovery_documents table
+- Show confirmation: "Imported X documents"
+
+Create Export Functions:
+- Export Document List: CSV with Title, Type, Bates, Date, Review Status
+- Export Subpoena List: CSV with Non-Party Name, Entity Type, Status, Date Served, Compliance Deadline, Response Received, Follow-up Status
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('upload-document', async (event, caseId, documentData, filePath) => { 
+    copy file to data/cases/CASEID/documents/, 
+    insert into discovery_documents table,
+    return file location
+  })
+- ipcMain.handle('get-case-documents', async (event, caseId) => { SELECT from discovery_documents WHERE case_id = caseId ORDER BY received_date DESC })
+- ipcMain.handle('get-document', async (event, docId) => { SELECT from discovery_documents WHERE id = docId })
+- ipcMain.handle('update-document', async (event, docId, documentData) => { UPDATE discovery_documents ... WHERE id = docId })
+- ipcMain.handle('delete-document', async (event, docId) => { DELETE from discovery_documents WHERE id = docId, also delete file })
+- ipcMain.handle('import-documents-csv', async (event, caseId, csvPath) => { parse CSV, batch insert into discovery_documents })
+- ipcMain.handle('export-document-list', async (event, caseId) => { generate CSV, return download })
+- ipcMain.handle('create-subpoena-target', async (event, caseId, subpoenaData) => { insert into subpoena_targets })
+- ipcMain.handle('get-case-subpoena-targets', async (event, caseId) => { SELECT from subpoena_targets WHERE case_id = caseId ORDER BY non_party_name })
+- ipcMain.handle('get-subpoena-target', async (event, subpId) => { SELECT from subpoena_targets WHERE id = subpId })
+- ipcMain.handle('update-subpoena-target', async (event, subpId, subpData) => { UPDATE subpoena_targets ... WHERE id = subpId })
+- ipcMain.handle('delete-subpoena-target', async (event, subpId) => { DELETE from subpoena_targets WHERE id = subpId })
+- ipcMain.handle('export-subpoena-list', async (event, caseId) => { generate CSV, return download })
+
+Style with Tailwind:
+- Document type badges: colored badges (Complaint: red, Medical: green, etc.)
+- Review status badges: Pending (yellow), Reviewed (gray), Key (blue), For Follow-up (red)
+- Subpoena status badges: different colors per status (Not Yet Served: gray, Served: yellow, etc.)
+- File icons: PDF icon, DOCX icon, Image icon based on file_type
+
+Test: Upload document, view document list, edit document, mark as key, add subpoena target, update subpoena status, create tasks, export lists.
+
+Output: Module D functional with subpoena tracking. Ready for Module E (Chronology).

@@ -1,0 +1,116 @@
+Final Integration & Testing
+
+STEP 1: Verify Database Persistence
+- Test sql.js database: Data persists across app restart
+- Test file storage: Uploaded documents persist in /data/cases/CASEID/documents/
+- Test image storage: Uploaded images persist in /data/cases/CASEID/chronology/FACTID/
+- Test JSON arrays (time_entries, exhibit_list, related_fact_ids, image_list) serialize/deserialize correctly
+
+STEP 2: Test All Module IPC Calls
+- Module A: Create/read/update/delete case, add/remove party with comprehensive roles
+- Module B: Create/read/update/delete task, add time entry, start/stop clock
+- Module C: Create/read/update/delete event, view global calendar, view procedural timeline, export ICS
+- Module K: Log communication from global view, view all correspondence, filter, export
+- Module D: Upload document, update review status, add subpoena target, update subpoena status, export lists
+- Module E: Create fact with images, view chronology, add/delete images, view medical timeline, export chronology
+- Module G: Create research topic, link facts, export research notes
+- Module H: Create deposition, add exhibit, import facts, export outline
+- Module L: Generate reports, view analytics, export CSV/PDF
+
+STEP 3: Test UI Navigation
+- Global nav: Can navigate between all modules including [Communications]
+- Case detail: All tabs load without error
+- Modal forms: All forms validate and save correctly
+- Back buttons: All modals close properly
+
+STEP 4: Test Time Clock Accuracy
+- Start clock, wait 10 seconds, stop clock, verify elapsed time displayed correctly
+- Test manual time entry: Add time entry manually, verify total updates
+- Test multiple time entries: Add 3 entries to one task, verify total hours correct
+
+STEP 5: Test Image Upload & Display in Chronology
+- Upload multiple images to fact (JPG, PNG, GIF, WEBP, TIFF)
+- Verify thumbnails display in timeline
+- Click thumbnail to open lightbox with full image
+- Verify image caption displays
+- Test add more images to existing fact
+- Test delete image from fact
+- Verify images persist after closing modal
+- Verify medical timeline displays images from medical facts
+
+STEP 6: Test Subpoena Tracking
+- Add subpoena target with non-party name and initial status
+- Update subpoena status from "Not Yet Served" → "Served"
+- Set compliance deadline
+- Add response notes when status becomes "Complied" or "Objected"
+- Check follow-up flag
+- Create task from subpoena (both "Follow-up" and "Motion to Compel")
+- Export subpoena list as CSV
+- Verify subpoena list displays correctly with status color badges
+
+STEP 7: Test Global Communications
+- Log communication for Case A from global Communications tab
+- Log communication for Case B from same view
+- Filter by Case A to see only Case A communications
+- Filter by Follow-up Pending to see only pending follow-ups
+- Create task from communication follow-up
+- Edit and update communication
+- Export all communications as CSV
+- Verify no case-specific communications tab (all in global view)
+
+STEP 8: Test Filtering & Sorting
+- Cases: Filter by phase, jurisdiction, status; sort by name, date
+- Tasks: Filter by status, priority, case; sort by due date, priority
+- Calendar: Filter by event type, case; view global and case-specific views
+- Documents: Filter by type, review status; sort by title, date
+- Chronology: Filter by fact type; sort by date ascending/descending
+- Subpoena Targets: Filter by status, follow-up needed; sort by name, date served
+- Communications: Filter by case, type, contact, follow-up needed
+- Analytics: Filter by case, date range
+
+STEP 9: Test Export Functions
+- ICS export: Verify calendar events export, can open in Outlook/Google Calendar
+- Document list CSV: Verify format, all records included
+- Subpoena list CSV: Verify format, all records included
+- Chronology export: Verify DOCX generated with facts in order (note: images not included but referenced)
+- Medical summary export: Verify only medical facts included
+- Research notes export: Verify topics and linked facts exported
+- Deposition outline DOCX: Verify witness name, questions, exhibits included
+- Communications CSV: Verify all communications with proper case/contact info
+- Analytics PDF/CSV: Verify metrics accurate
+
+STEP 10: Cross-Module Data Integrity
+- Create case > Add task > Add event > Log communication > All use same case_id
+- Delete case: Verify cascading delete (or soft-delete) removes/orphans related records appropriately
+- Update contact: Verify contact details update in all case_persons references
+- Link fact to research: Verify JSON array serialization works correctly
+- Upload images to fact: Verify images folder created and files stored
+
+STEP 11: Performance Testing
+- Load 50 cases, 500 tasks, 100 events: Verify UI remains responsive
+- Render 200-item chronology: Verify timeline renders without lag
+- Render 20 images in timeline: Verify thumbnails load smoothly
+- Time clock: Verify timer updates smoothly every second without dropping frames
+- Global communications: Filter 500+ communications by case/type: Verify filter performance
+
+STEP 12: Error Handling
+- Test file upload with oversized file: Verify error message "File too large"
+- Test duplicate case number: Verify error message "Case number already exists"
+- Test null/undefined field values: Verify form validation prevents save
+- Test image upload with unsupported format: Verify error message
+- Test delete image when fact has images: Verify confirmation prompt
+- Graceful handling of missing image files: Verify app doesn't crash
+
+STEP 13: Documentation & Build
+- Update README.md with:
+  - Installation instructions
+  - How to run app locally
+  - Folder structure overview (including /data/ folder structure)
+  - Database schema overview
+  - Module descriptions (A, B, C, K, D, E, G, H, L)
+  - New features (Global Communications, Image Upload, Subpoena Tracking, Parties & Contacts expanded roles)
+- Create CHANGELOG.md documenting v5.10 stripped-down release
+- Document image storage and retrieval in technical guide
+- Package Electron app for distribution on flash drive
+
+Output: Complete tested application with Global Communications, Image Upload, Subpoena Tracking, and Comprehensive Party/Contact Roles, ready for user deployment.

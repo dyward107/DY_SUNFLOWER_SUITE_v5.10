@@ -1,0 +1,67 @@
+Build Module G: Issues & Research Hub (Rebuilt as Research Notes Hub)
+
+Create Issues Tab (in Case Detail):
+- This tab is now RESEARCH HUB
+- Header: Case name, [+ New Research Topic] [Export Research Notes]
+- List of research topics:
+  - Each topic card: Title, snippet of content, last modified date, [View] [Edit] [Delete]
+- Filters: [Sort: Date Modified/Title]
+
+Create New Research Topic Modal:
+- Fields:
+  - Topic Title (text, required, max 255 - e.g., "Liability - Constructive Notice", "Damages - Lost Wages Calculation")
+  - Content (textarea, required, LARGE textarea, max 5000 chars - free-form text where user pastes caselaw, citations, analysis)
+- Buttons: [Save] [Cancel]
+- On save: Insert into research_notes table
+
+Create Research Topic Detail View (Modal or Expanded Panel):
+- Display: Topic Title, Full Content (textarea for editing), Last Modified date
+- Sidebar: LINKED FACTS section
+  - Show list of case_facts (from case_facts table) that are linked to this research topic
+  - Link mechanism: research_notes.related_fact_ids = JSON array of case_facts.id
+  - Each fact shows: Date, Type (badge), Description snippet, [View Full Fact] [Unlink]
+  - Button: [+ Link Facts from Chronology]
+- Buttons: [Edit] [Delete] [Export this Topic]
+- [Edit] button allows user to:
+  - Modify Topic Title and Content
+  - Add/remove linked facts
+  - Save changes
+
+Create "Link Facts from Chronology" Modal:
+- Show all case_facts for this case in a checklist
+- User can check/uncheck facts to link them
+- Already linked facts are pre-checked
+- Fields:
+  - Fact Date | Fact Type | Description (truncated) | Checkbox
+- Buttons: [Save Links] [Cancel]
+- On save: Update research_notes.related_fact_ids JSON array with selected fact IDs
+
+Create Export Research Notes Function:
+- Export all research topics: Generate DOCX or TXT file with each topic and linked facts listed below
+- Format: 
+
+RESEARCH TOPIC: [Title]
+[Content]
+LINKED FACTS:
+
+[Fact Date] ([Type]): [Description]
+[Fact Date] ([Type]): [Description]
+
+Implement CRUD Operations in Preload:
+- ipcMain.handle('create-research-note', async (event, caseId, noteData) => { insert into research_notes })
+- ipcMain.handle('get-case-research-notes', async (event, caseId) => { SELECT from research_notes WHERE case_id = caseId ORDER BY last_modified DESC })
+- ipcMain.handle('get-research-note', async (event, noteId) => { SELECT from research_notes WHERE id = noteId })
+- ipcMain.handle('update-research-note', async (event, noteId, noteData) => { UPDATE research_notes ... WHERE id = noteId, update last_modified = NOW() })
+- ipcMain.handle('delete-research-note', async (event, noteId) => { DELETE from research_notes WHERE id = noteId })
+- ipcMain.handle('link-facts-to-research', async (event, noteId, factIds) => { UPDATE research_notes SET related_fact_ids = JSON.stringify(factIds) WHERE id = noteId })
+- ipcMain.handle('export-research-notes', async (event, caseId) => { SELECT all research_notes + get linked facts, format as DOCX, return download })
+
+Style with Tailwind:
+- Topic cards: white background, subtle shadow, hover effect
+- Content textarea: monospace font option for code/citations
+- Linked facts sidebar: light gray background, indented list
+- Badges: Fact Type badges same colors as chronology (Liability: red, Medical: green, etc.)
+
+Test: Create research topic, paste caselaw citation, link facts from chronology, view links, edit topic, export research notes.
+
+Output: Module G functional. Ready for Module H (Deposition Prep).
